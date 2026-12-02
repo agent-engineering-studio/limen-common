@@ -79,7 +79,9 @@ record = Observation(
     time=Time.at(datetime(2026, 10, 10, 12, tzinfo=UTC)),
     where=Point(11.25, 43.77),
     reliability=Trust.of(Reliability.of(0.8, "two radars see it"), "radar visibility"),
-    property="rainfall", value=12.5, unit="mm",
+    property="rainfall",
+    value=12.5,
+    unit="mm",
 ).check()  # a dict valid against opendata-record/v2, or RecordError with every problem
 
 facts = {"total_mm": 165.7, "needed_mm": 30.9}
