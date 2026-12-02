@@ -1,9 +1,9 @@
 [project]
 name = "limen-common"
 version = "0.1.0"
-description = "Shared building blocks for the Limen libraries: one retry policy, one data folder, one point and box, one way to take a quantile, one fire danger table, one reliability type"
+description = "Shared building blocks for the Limen libraries: one retry policy, one data folder, one point and box, one way to take a quantile, one fire danger table, one reliability type, one open-data record and one answer checker"
 readme = "README.md"
-keywords = ["limen", "open data", "retry", "geo", "reliability", "fire weather index"]
+keywords = ["limen", "open data", "retry", "geo", "reliability", "fire weather index", "json schema", "llms.txt"]
 requires-python = ">=3.12"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
@@ -24,6 +24,10 @@ dependencies = []
 [project.optional-dependencies]
 # limen_common.http: the retry policy around an httpx client.
 http = ["httpx>=0.27"]
+# limen_common.record: checking a record against the JSON Schema.
+record = ["jsonschema>=4.23"]
+# limen_common.llms: the API reference of llms-full.txt, from the docstrings.
+llms = ["griffe>=1.5"]
 
 [project.urls]
 Homepage = "https://github.com/agent-engineering-studio/limen-common"
@@ -36,7 +40,9 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
+    "griffe>=1.5",
     "httpx>=0.27",
+    "jsonschema>=4.23",
     "mypy>=1.13",
     "pytest>=8.3",
     "pytest-cov>=6.0",
@@ -59,6 +65,10 @@ python_version = "3.12"
 files = ["src", "tests"]
 warn_unused_ignores = true
 warn_redundant_casts = true
+
+[[tool.mypy.overrides]]
+module = ["jsonschema.*"]
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

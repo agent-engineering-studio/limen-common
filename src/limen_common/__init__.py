@@ -12,7 +12,16 @@ This package holds one of each, so the libraries agree:
 - :mod:`limen_common.geo`: a point and a box, always longitude first;
 - :mod:`limen_common.stats`: one way to take a quantile, with missing values;
 - :mod:`limen_common.danger`: the EFFIS fire danger classes, written once;
-- :mod:`limen_common.reliability`: how far to trust a number, on one scale.
+- :mod:`limen_common.reliability`: how far to trust a number, on one scale;
+- :mod:`limen_common.record`: the open-data record ``opendata-record/v2``,
+  typed, with its JSON Schema and :func:`~limen_common.record.validate`
+  (extra ``[record]`` to check);
+- :mod:`limen_common.check`: one answer checker, so a text quotes the facts
+  and nothing else;
+- :mod:`limen_common.facts`: how facts write a time and round a number, and
+  the ``ANSWER_RULES`` every library shares;
+- :mod:`limen_common.llms`: ``llms.txt``, ``llms-full.txt`` and the agent
+  skill for a library's site (extra ``[llms]`` for the API pages).
 
 The convention behind all of them: ``None`` means "not measured". It is never
 zero, never ``NaN`` and never a neutral guess. A function that cannot answer
