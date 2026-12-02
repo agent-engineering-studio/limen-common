@@ -1,6 +1,6 @@
 [project]
 name = "limen-common"
-version = "0.1.0"
+version = "0.1.1"
 description = "Shared building blocks for the Limen libraries: one retry policy, one data folder, one point and box, one way to take a quantile, one fire danger table, one reliability type, one open-data record and one answer checker"
 readme = "README.md"
 keywords = ["limen", "open data", "retry", "geo", "reliability", "fire weather index", "json schema", "llms.txt"]

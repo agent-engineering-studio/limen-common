@@ -296,9 +296,11 @@ _DIGITS = re.compile(r"\d+(?:\.\d+)?")
 
 def _pattern(lang: Lang, rules: Rules) -> re.Pattern[str]:
     units = "|".join(re.escape(u) for u in sorted(rules.units, key=len, reverse=True))
-    unit = rf"(?:\s?(?P<unit>{units})(?![\w/²³]))?" if units else r"(?P<unit>(?!))?"
     suffix = r"(?:st|nd|rd|th)?" if lang == "en" else r"(?:°|ª|º)?"
-    return re.compile(rf"{_EN if lang == 'en' else _IT}{suffix}(?!\w){unit}", re.IGNORECASE)
+    # The unit may touch the number (42mm); with no unit, the number ends at a word
+    # boundary, so digits inside an identifier (E47N19, L3) are not numbers.
+    tail = rf"(?:\s?(?P<unit>{units})(?![\w/²³])|(?!\w))" if units else r"(?P<unit>(?!))?(?!\w)"
+    return re.compile(rf"{_EN if lang == 'en' else _IT}{suffix}{tail}", re.IGNORECASE)
 
 
 def _blank(text: str) -> str:
@@ -464,7 +466,8 @@ def check_signs(
     ):
         if not claimed:
             continue
-        matching = [f for f in numeric if _agrees(n, f.value)]
+        # Only facts of the unit written: a -4 mm displacement says nothing of a 4 mm/a velocity.
+        matching = [f for f in numeric if _fits(n, f) and _agrees(n, f.value)]
         if matching and not any(f.value == 0 or (f.value > 0) == (claimed > 0) for f in matching):
             start = max(0, text.rfind(" ", 0, max(0, n.start - 12)))
             said = text[start : n.end].strip()

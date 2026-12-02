@@ -4,6 +4,19 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.1.1] - 2026-12-02
+
+### Fixed
+
+- `check.numbers` reads a unit that touches its number (`42mm`, `4.73mm/h`):
+  before, the number was skipped or cut, and an invented quantity passed.
+- `check.check_signs` compares a number only with facts of the unit written: a
+  negative displacement no longer hides a velocity quoted with the wrong sign.
+- `record.problems` reports every field of another kind, read from the schema:
+  an observation with `values` passed before.
+- `record.problems` compares a window of two instants to the second, with
+  their zones: 12:00 to 09:00 of the same day passed before.
+
 ## [0.1.0] - 2026-12-02
 
 ### Added
