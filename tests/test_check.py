@@ -144,7 +144,7 @@ def test_directions_and_signs() -> None:
     assert "other sign" in str(flipped[0])
     assert check_signs("+4.0 and 76% and 500", EGMS)[0].said == "+4.0"
     assert check_signs("si sprofonda di 4,0 mm", EGMS, lang="it", rules=GROUND) == []
-    assert check_signs("cresce di 4,0 mm", EGMS, lang="it") != []
+    assert check_signs("cresce di 4,0 mm/anno", EGMS, lang="it") != []
     assert directions("goes up 3", rules=Rules()) == [0]
 
 
@@ -228,3 +228,18 @@ def test_rules_compose() -> None:
     assert rules.unit_of_key("score") is None
     assert directions("it sags 3", rules=rules) == [-1]
     assert numbers("3 pt", rules=Rules())[0].unit is None
+
+
+def test_a_unit_touching_the_number_is_read() -> None:
+    (n,) = numbers("4.73mm/h")
+    assert (n.value, n.unit) == (4.73, "mm/h")
+    assert [m.fault for m in check_text("42mm", {})] == ["invented"]
+    assert numbers("3 mesi")[0].unit is None
+    assert numbers("tile E47N19, 42mmx") == []
+
+
+def test_signs_only_against_facts_of_the_unit_written() -> None:
+    facts = {"velocity_mm_per_year": 4, "displacement_mm": -4}
+    (wrong,) = check_signs("drops by 4 mm/year", facts)
+    assert (wrong.fault, wrong.key) == ("sign", "velocity_mm_per_year")
+    assert check_signs("drops by 4 mm", facts) == []

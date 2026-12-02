@@ -355,3 +355,22 @@ def test_csv_missing_columns() -> None:
         from_csv("tempo,lon\n2026-10-10,1\n", made_by="m")
     with pytest.raises(RecordError, match="are missing"):
         from_csv("", made_by="m")
+
+
+def test_a_field_of_another_kind_is_never_dropped() -> None:
+    extra = observation(values={"rain": {"value": 12, "unit": "mm"}})
+    assert "values: not part of a record of kind observation" in problems(extra)
+    with pytest.raises(RecordError):
+        validate(extra)
+
+
+def test_a_window_of_instants_is_ordered_to_the_second() -> None:
+    backwards = Time.window("2026-10-10T12:00:00Z", "2026-10-10T09:00:00Z")
+    found = problems(observation(time=backwards.to_dict()))
+    assert found == [
+        "time: the window ends (2026-10-10T09:00:00Z) before it starts (2026-10-10T12:00:00Z)"
+    ]
+    rome = Time.window("2026-10-10T12:00:00+02:00", "2026-10-10T11:00:00Z")
+    assert problems(observation(time=rome.to_dict())) == []
+    mixed = {"first": "2026-10-10T12:00:00Z", "last": "2026-10-10", "exact": True}
+    assert problems(observation(time=mixed)) == []

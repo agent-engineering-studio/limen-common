@@ -85,15 +85,6 @@ SIGNED = frozenset({"velocity", "displacement", "acceleration", "tilt", "water_l
 #: Words a record may not use as a name: a record is a measurement, not a warning.
 NOT_A_RECORD = ("alert", "alarm", "warning", "risk", "allerta", "allarme", "rischio")
 
-#: The fields that belong to one kind only (the schema says the same).
-_ONLY = {
-    "observation": frozenset({"value", "quality"}),
-    "fact": frozenset({"question", "headline"}),
-    "layer": frozenset({"href", "media_type", "no_data"}),
-    "event": frozenset({"event"}),
-}
-
-
 # Building a record.
 
 
@@ -617,13 +608,23 @@ def _closest(error: Any) -> list[Any]:
     return min(meant, key=len) if meant else [error]
 
 
+@cache
+def _forbidden() -> dict[str, tuple[str, ...]]:
+    """The fields each kind may not have, read from the schema's ``allOf``."""
+    out = {}
+    for rule in schema()["allOf"]:
+        kind = rule["if"]["properties"]["kind"]["const"]
+        props = rule["then"]["properties"]
+        out[kind] = tuple(sorted(name for name, sub in props.items() if sub is False))
+    return out
+
+
 def _fields(record: dict[str, Any]) -> list[str]:
-    kind = record.get("kind")
+    """The fields of another kind: the schema says only "False schema", without the name."""
+    kind = str(record.get("kind"))
     return [
         f"{name}: not part of a record of kind {kind}"
-        for other, names in _ONLY.items()
-        if other != kind
-        for name in sorted(names - _ONLY.get(str(kind), frozenset()))
+        for name in _forbidden().get(kind, ())
         if name in record
     ]
 
@@ -679,11 +680,25 @@ def _time(record: dict[str, Any]) -> list[str]:
         if "first" not in time:
             return []
     try:
-        first = date.fromisoformat(str(time.get("first"))[:10])
-        last = date.fromisoformat(str(time.get("last"))[:10])
+        first, last = _moment(time.get("first")), _moment(time.get("last"))
     except ValueError:
         return ["time: first and last are ISO 8601 dates"]
-    return [f"time: the window ends ({last}) before it starts ({first})"] if last < first else []
+    if isinstance(first, datetime) and isinstance(last, datetime) and first.tzinfo and last.tzinfo:
+        before = last < first  # two instants: compare them, zones and all
+    else:
+        before = _as_date(last) < _as_date(first)
+    end, start = time.get("last"), time.get("first")
+    return [f"time: the window ends ({end}) before it starts ({start})"] if before else []
+
+
+def _moment(text: Any) -> date | datetime:
+    """A date (``2026-10-10``) or a date and time, as written in a window."""
+    text = str(text)
+    return datetime.fromisoformat(text) if len(text) > 10 else date.fromisoformat(text)
+
+
+def _as_date(value: date | datetime) -> date:
+    return value.date() if isinstance(value, datetime) else value
 
 
 def _names(record: dict[str, Any]) -> list[str]:
